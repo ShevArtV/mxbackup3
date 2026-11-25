@@ -3,8 +3,9 @@
 /**
  * Фейковое ядро MODX 3 для тестов.
  *
- * Настоящего `MODX\Revolution\modX` в репозитории пакета нет, а адаптеры
- * платформы без него не загружаются. Здесь ровно то, чего они касаются, плюс
+ * Настоящий `MODX\Revolution\modX` стоит в vendor только для PHPStan и без
+ * конфига сайта не поднимается, поэтому фейк объявляется без автозагрузки, а
+ * адаптеры платформы без него не загружаются. Здесь ровно то, чего они касаются, плюс
  * управляемый обрыв соединения: `$alive = false` — сервер «ушёл», как при
  * wait_timeout.
  */
@@ -16,7 +17,7 @@ namespace {
 }
 
 namespace MODX\Revolution {
-    if (!class_exists('MODX\\Revolution\\modX')) {
+    if (!class_exists('MODX\\Revolution\\modX', false)) {
         class modX
         {
             const LOG_LEVEL_DEBUG = 1;

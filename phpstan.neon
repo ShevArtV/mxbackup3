@@ -1,0 +1,38 @@
+# Статический анализ пакета: ловит вызовы с неверными типами и числом
+# аргументов, неизвестные классы и методы (1.9.0-rc линии MODX 2: TypeError в
+# DatabaseAdapter). Запуск — composer check, обязателен перед сборкой.
+parameters:
+    level: 5
+    phpVersion: 80100
+    paths:
+        - core/components/mxbackup
+        - assets/components/mxbackup/connector.php
+    scanDirectories:
+        - vendor/modx/revolution/core/src
+    bootstrapFiles:
+        - tests/phpstan-bootstrap.php
+    ignoreErrors:
+        # Пути ядра MODX известны только на установленном сайте.
+        - identifier: requireOnce.fileNotFound
+        # $modx->mxbackup — фасад сервиса; xPDO помечен #[AllowDynamicProperties].
+        -
+            identifier: property.notFound
+            message: '#modX::\$mxbackup#'
+            path: core/components/mxbackup/bootstrap.php
+        # ZipArchive без шифрования/атрибутов бывает на старых сборках libzip,
+        # а заглушки PHPStan считают методы всегда существующими.
+        - identifier: function.alreadyNarrowedType
+          message: '#method_exists\(\) with .?ZipArchive#'
+        # strlen как фильтр пустых сегментов пути — корректно.
+        -
+            identifier: argument.type
+            message: '#array_filter expects .*strlen#'
+            path: core/components/mxbackup/src/Core/Masking/JsonPathMasker.php
+        # zip-stat всегда содержит name/size; isset — защита для старых libzip.
+        -
+            identifier: isset.offset
+            path: core/components/mxbackup/src/Core/Restore/ArchiveReader.php
+        # $modx->user бывает null вне авторизованного контекста.
+        -
+            identifier: ternary.alwaysTrue
+            path: core/components/mxbackup/controllers/index.class.php
