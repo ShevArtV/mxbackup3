@@ -14,6 +14,8 @@ use MxBackup\Service;
  */
 abstract class Base extends Processor
 {
+    use ManagerAccess;
+
     /**
      * Право MODX, без которого процессор не выполняется.
      *
@@ -27,7 +29,7 @@ abstract class Base extends Processor
 
     public function checkPermissions()
     {
-        return $this->modx->hasPermission($this->permission);
+        return $this->managerAllowed($this->permission);
     }
 
     public function getLanguageTopics()

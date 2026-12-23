@@ -3,7 +3,7 @@
 /**
  * Resolver: файловые профили prod и dev.
  *
- * Профили живут по одному PHP-файлу в каталоге из настройки
+ * Профили живут по одному JSON-файлу в каталоге из настройки
  * mxbackup.config_dir; существующие не перезаписываются — на upgrade
  * пользовательская правка профиля должна пережить установку.
  *
@@ -15,6 +15,7 @@
  * @var array $options
  */
 
+use MODX\Revolution\modSystemSetting;
 use MODX\Revolution\modX;
 use xPDO\Transport\xPDOTransport;
 
@@ -37,6 +38,25 @@ if (!isset($modx->packages['MxBackup\\Model'])) {
 }
 
 $store = (new \MxBackup\Platform\Modx3\ProfileRepository($modx))->getStore();
+
+// Настройки прежних версий хранились исполняемыми файлами .php, секреты — внутри.
+$migration = new \MxBackup\Core\Config\LegacyConfigMigration($store->getDirectory());
+foreach ($migration->profiles() as $name) {
+    $modx->log(modX::LOG_LEVEL_INFO, '[mxbackup] Профиль ' . $name . ' перенесён в JSON.');
+}
+$configured = trim((string) $modx->getOption('mxbackup.config_path', null, ''));
+$target = $migration->configFile($configured !== '' ? $configured : $modx->getOption('core_path') . 'config/mxbackup.php');
+if ($target !== null) {
+    $modx->log(modX::LOG_LEVEL_INFO, '[mxbackup] Общий файл настроек перенесён: ' . basename($target));
+    $setting = $configured !== '' ? $modx->getObject(modSystemSetting::class, ['key' => 'mxbackup.config_path']) : null;
+    if ($setting) {
+        $setting->set('value', $target);
+        $setting->save();
+    }
+}
+foreach ($migration->getErrors() as $error) {
+    $modx->log(modX::LOG_LEVEL_ERROR, '[mxbackup] Настройки не перенесены — ' . $error);
+}
 
 $defaults = [
     'prod' => [
@@ -73,12 +93,12 @@ $defaults = [
 ];
 
 foreach ($defaults as $name => $profile) {
-    if ($store->find($name)) {
-        continue;
-    }
     $profile['createdon'] = time();
     $profile['editedon'] = time();
     try {
+        if ($store->find($name)) {
+            continue;
+        }
         $store->save($profile);
         $modx->log(modX::LOG_LEVEL_INFO, '[mxbackup] Создан профиль ' . $name . '.');
     } catch (\Throwable $e) {

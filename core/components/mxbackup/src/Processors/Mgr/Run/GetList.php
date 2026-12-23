@@ -4,10 +4,13 @@ namespace MxBackup\Processors\Mgr\Run;
 
 use MODX\Revolution\Processors\Model\GetListProcessor;
 use MxBackup\Model\MxBackupRun;
+use MxBackup\Processors\Mgr\ManagerAccess;
 use xPDO\Om\xPDOObject;
 
 class GetList extends GetListProcessor
 {
+    use ManagerAccess;
+
     public $classKey = MxBackupRun::class;
     public $languageTopics = ['mxbackup:default'];
     public $defaultSortField = 'startedon';
@@ -16,7 +19,7 @@ class GetList extends GetListProcessor
 
     public function checkPermissions()
     {
-        return $this->modx->hasPermission('mxbackup_view');
+        return $this->managerAllowed('mxbackup_view');
     }
 
     public function prepareRow(xPDOObject $object)

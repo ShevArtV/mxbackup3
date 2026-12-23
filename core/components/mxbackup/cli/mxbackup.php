@@ -10,8 +10,8 @@
  */
 
 if (PHP_SAPI !== 'cli') {
-    fwrite(STDERR, "mxBackup CLI доступен только из командной строки.\n");
-    exit(2);
+    http_response_code(404);
+    exit;
 }
 
 $root = dirname(__DIR__, 4);
