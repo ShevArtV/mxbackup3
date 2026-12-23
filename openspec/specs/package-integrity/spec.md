@@ -1,7 +1,7 @@
 # package-integrity Specification
 
 ## Purpose
-TBD - created by archiving change harden-backup-reliability. Update Purpose after archive.
+Полнота transport-архива и работа сайта при неполном пакете.
 
 ## Requirements
 
