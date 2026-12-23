@@ -29,7 +29,7 @@ final class Validator
             'file' => ['include', 'exclude'],
             'directory' => ['include', 'exclude'],
             'table' => ['include', 'exclude', 'truncate'],
-            'column' => ['mask', 'hide', 'hash', 'replace'],
+            'column' => ['mask', 'hide', 'hash', 'replace', 'keep'],
             'json_path' => ['mask', 'hide', 'hash', 'replace'],
         ];
 

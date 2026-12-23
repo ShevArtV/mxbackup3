@@ -24,6 +24,7 @@ const actions = computed(() => [
   { value: 'hide', label: t('mxbackup_action_hide') },
   { value: 'hash', label: t('mxbackup_action_hash') },
   { value: 'replace', label: t('mxbackup_action_replace') },
+  { value: 'keep', label: t('mxbackup_action_keep') },
 ]);
 
 const isCustom = computed(() => props.row?.source === 'custom' && props.row?.rule_id);

@@ -2,6 +2,7 @@
 
 namespace MxBackup\Processors\Mgr\Database\Column;
 
+use MxBackup\Core\Masking\PersonalColumns;
 use MxBackup\Core\Masking\StandardRules;
 use MxBackup\Processors\Mgr\Base;
 
@@ -56,12 +57,13 @@ class GetList extends Base
 
         foreach ($meta as $column => $columnMeta) {
             $effective = $this->columnRule($table, $column, $standard, $custom);
+            $detected = !$effective && $standard ? PersonalColumns::action($table, $column, $meta) : null;
             $rows[] = [
                 'column' => $column,
                 'type' => isset($columnMeta['Type']) ? $columnMeta['Type'] : '',
                 'nullable' => isset($columnMeta['Null']) && strtoupper((string) $columnMeta['Null']) === 'YES',
-                'action' => $effective ? $effective['action'] : '',
-                'source' => $effective ? $effective['source'] : 'none',
+                'action' => $effective ? $effective['action'] : (string) $detected,
+                'source' => $effective ? $effective['source'] : ($detected !== null ? 'standard' : 'none'),
                 'rule_id' => $effective ? $effective['rule_id'] : 0,
                 'target_type' => $effective ? $effective['target_type'] : 'column',
                 'target' => $effective ? $effective['target'] : ($table . '.' . $column),
