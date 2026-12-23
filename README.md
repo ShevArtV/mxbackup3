@@ -66,6 +66,40 @@ php core/components/mxbackup/cli/mxbackup.php restore-check --archive=/path/back
 php core/components/mxbackup/cli/mxbackup.php restore --archive=/path/backup.zip --scope=all --confirm=TOKEN
 ```
 
+Пример cron для ежедневной копии в 03:15:
+
+```cron
+15 3 * * * /usr/bin/php /path/to/site/core/components/mxbackup/cli/mxbackup.php backup --profile=prod --no-mail
+```
+
+Коды возврата:
+
+| Код | Значение |
+|---|---|
+| 0 | копия создана, проверена и доставлена |
+| 1 | ошибка, копии нет |
+| 2 | неверный вызов |
+| 3 | копия есть, но она неполная, не выгружена в хранилище или отчёт не отправлен |
+
+Если в одной строке cron несколько команд, разделяйте их `;`, а не `&&`: тогда
+код 3 не остановит следующие.
+
+Настройки хранятся как данные, в JSON. Профили — в каталоге `mxbackup.config_dir`
+(по умолчанию `{core_path}config/mxbackup/profiles/`), ключи хранилища и пароли
+архивов — отдельно, в подкаталоге `.secrets`; в копию сайта он не попадает. При переносе
+профилей на другой сайт ключи и пароли задайте заново, затем выполните
+`validate-config` и dry-run.
+
+Прежние PHP-файлы профилей переносятся при обновлении автоматически. Файл, который
+перенести нельзя, продолжает читаться, если в нём обычный массив значений; `getenv()`
+поддерживается. Файлы с другими вычислениями (`dirname()`, переменные, условия) не
+читаются: запуск завершится с кодом 1 и назовёт файл, его нужно переписать в JSON.
+
+Приоритет: CLI → общий JSON-файл (`mxbackup.config_path` или
+`core/config/mxbackup.json`) → профиль → системные настройки MODX → встроенные
+значения. Пример общего файла:
+[`config.example.json`](core/components/mxbackup/docs/config.example.json).
+
 Большие копии и восстановление запускайте из CLI: веб-запуск ограничен
 таймаутами PHP и reverse proxy.
 
