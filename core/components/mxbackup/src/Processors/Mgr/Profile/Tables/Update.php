@@ -2,6 +2,7 @@
 
 namespace MxBackup\Processors\Mgr\Profile\Tables;
 
+use MxBackup\Service;
 use MxBackup\Core\Config\ProfileEditor;
 use MxBackup\Processors\Mgr\Base;
 
@@ -60,14 +61,14 @@ class Update extends Base
         try {
             $config = $editor->applyTableSelection($config, $available, $selected, $selectionMode);
         } catch (\InvalidArgumentException $e) {
-            return $this->failure($e->getMessage());
+            return $this->failure(Service::fromModx($this->modx)->withoutPaths($e->getMessage()));
         }
 
         $config['editedon'] = time();
         try {
             $store->save($config, $profileName);
         } catch (\Throwable $e) {
-            return $this->failure($e->getMessage());
+            return $this->failure(Service::fromModx($this->modx)->withoutPaths($e->getMessage()));
         }
 
         return $this->success($this->modx->lexicon('mxbackup_tables_saved'));

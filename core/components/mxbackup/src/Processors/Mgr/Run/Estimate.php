@@ -2,6 +2,7 @@
 
 namespace MxBackup\Processors\Mgr\Run;
 
+use MxBackup\Service;
 use MxBackup\Core\BackupEstimator;
 use MxBackup\Processors\Mgr\Base;
 
@@ -17,7 +18,7 @@ class Estimate extends Base
             $config = $service->config(['profile' => (string) $this->getProperty('profile', 'prod')]);
             return $this->success('', (new BackupEstimator($service->platform()))->estimate($config));
         } catch (\Throwable $e) {
-            return $this->failure($e->getMessage());
+            return $this->failure(Service::fromModx($this->modx)->withoutPaths($e->getMessage()));
         }
     }
 }

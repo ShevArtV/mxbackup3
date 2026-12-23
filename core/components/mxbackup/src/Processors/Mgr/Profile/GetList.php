@@ -2,6 +2,7 @@
 
 namespace MxBackup\Processors\Mgr\Profile;
 
+use MxBackup\Service;
 use MxBackup\Processors\Mgr\Base;
 
 class GetList extends Base
@@ -22,7 +23,7 @@ class GetList extends Base
 
             return $this->outputArray($rows, $total);
         } catch (\Throwable $e) {
-            return $this->failure($e->getMessage());
+            return $this->failure(Service::fromModx($this->modx)->withoutPaths($e->getMessage()));
         }
     }
 }

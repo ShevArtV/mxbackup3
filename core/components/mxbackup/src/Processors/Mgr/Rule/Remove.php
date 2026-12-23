@@ -2,6 +2,7 @@
 
 namespace MxBackup\Processors\Mgr\Rule;
 
+use MxBackup\Service;
 use MxBackup\Processors\Mgr\Base;
 
 class Remove extends Base
@@ -19,7 +20,7 @@ class Remove extends Base
 
             return $this->success();
         } catch (\Throwable $e) {
-            return $this->failure($e->getMessage());
+            return $this->failure(Service::fromModx($this->modx)->withoutPaths($e->getMessage()));
         }
     }
 }

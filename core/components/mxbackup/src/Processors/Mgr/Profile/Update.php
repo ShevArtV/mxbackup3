@@ -2,6 +2,7 @@
 
 namespace MxBackup\Processors\Mgr\Profile;
 
+use MxBackup\Service;
 use MxBackup\Core\Config\ProfileEditor;
 use MxBackup\Processors\Mgr\Base;
 
@@ -40,7 +41,7 @@ class Update extends Base
 
             return $this->success('', Row::make($profile));
         } catch (\Throwable $e) {
-            return $this->failure($e->getMessage());
+            return $this->failure(Service::fromModx($this->modx)->withoutPaths($e->getMessage()));
         }
     }
 }

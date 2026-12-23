@@ -5,6 +5,7 @@ namespace MxBackup\Processors\Mgr\Run;
 use MODX\Revolution\Processors\Model\GetListProcessor;
 use MxBackup\Model\MxBackupRun;
 use MxBackup\Processors\Mgr\ManagerAccess;
+use MxBackup\Service;
 use xPDO\Om\xPDOObject;
 
 class GetList extends GetListProcessor
@@ -20,6 +21,13 @@ class GetList extends GetListProcessor
     public function checkPermissions()
     {
         return $this->managerAllowed('mxbackup_view');
+    }
+
+    public function initialize()
+    {
+        Service::fromModx($this->modx)->closeInterruptedRuns();
+
+        return parent::initialize();
     }
 
     public function prepareRow(xPDOObject $object)
@@ -44,6 +52,10 @@ class GetList extends GetListProcessor
         $row['duration'] = !empty($row['completedon']) && !empty($row['startedon'])
             ? max(0, (int) $row['completedon'] - (int) $row['startedon'])
             : null;
+
+        $row = Service::fromModx($this->modx)->withoutPaths($row);
+        $row['archive_path'] = $row['archive_name'];
+        unset($row['storage_path']);
 
         return $row;
     }

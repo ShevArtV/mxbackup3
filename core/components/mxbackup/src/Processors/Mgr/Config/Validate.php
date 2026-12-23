@@ -2,6 +2,7 @@
 
 namespace MxBackup\Processors\Mgr\Config;
 
+use MxBackup\Service;
 use MxBackup\Core\Config\ConfigValidator;
 use MxBackup\Processors\Mgr\Base;
 
@@ -17,7 +18,7 @@ class Validate extends Base
                 ? $this->failure(implode('; ', $errors))
                 : $this->success($this->modx->lexicon('mxbackup_config_valid'));
         } catch (\Throwable $e) {
-            return $this->failure($e->getMessage());
+            return $this->failure(Service::fromModx($this->modx)->withoutPaths($e->getMessage()));
         }
     }
 }

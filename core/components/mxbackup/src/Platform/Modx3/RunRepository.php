@@ -120,6 +120,20 @@ final class RunRepository implements RunRepositoryInterface
         return true;
     }
 
+    public function unfinished()
+    {
+        $rows = $this->connection->run(function () {
+            $statement = $this->modx->prepare(
+                'SELECT `id`, `storage_path`, `startedon` FROM ' . $this->modx->getTableName(MxBackupRun::class)
+                . ' WHERE `status` IN (\'running\', \'cancelling\')'
+            );
+
+            return $statement && $statement->execute() ? $statement->fetchAll(\PDO::FETCH_ASSOC) : false;
+        });
+
+        return $rows ?: [];
+    }
+
     public function isCancellationRequested($id)
     {
         // Замыкание отдаёт статус, а не готовый ответ: «не отменяли» — обычный

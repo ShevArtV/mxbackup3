@@ -2,6 +2,7 @@
 
 namespace MxBackup\Processors\Mgr\Run;
 
+use MxBackup\Service;
 use MxBackup\Processors\Mgr\Base;
 
 class Create extends Base
@@ -21,17 +22,17 @@ class Create extends Base
             $result = $service->runner()->run($config, (bool) $this->getProperty('dry_run', false));
 
             $message = $result->getArchivePath()
-                ? $this->modx->lexicon('mxbackup_run_archive', ['path' => $result->getArchivePath()])
+                ? $this->modx->lexicon('mxbackup_run_archive', ['path' => basename($result->getArchivePath())])
                 : $this->modx->lexicon('mxbackup_run_dryrun_done');
 
             return $this->success($message, [
-                'archive' => $result->getArchivePath(),
+                'archive' => basename((string) $result->getArchivePath()),
                 'report' => $result->getReport(),
             ]);
         } catch (\MxBackup\Core\Control\BackupCancelledException $e) {
             return $this->success($e->getMessage(), ['cancelled' => true]);
         } catch (\Throwable $e) {
-            return $this->failure($e->getMessage());
+            return $this->failure(Service::fromModx($this->modx)->withoutPaths($e->getMessage()));
         }
     }
 }

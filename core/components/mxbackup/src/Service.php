@@ -9,6 +9,9 @@ use MxBackup\Core\Config\ConfigResolver;
 use MxBackup\Core\Config\Defaults;
 use MxBackup\Core\Config\PrivateFiles;
 use MxBackup\Core\Progress\ProgressInterface;
+use MxBackup\Core\Report\InterruptedRuns;
+use MxBackup\Core\Report\PathShortener;
+use MxBackup\Core\Storage\WebRoot;
 use MxBackup\Core\RestoreRunner;
 use MxBackup\Platform\Modx3\Modx3Platform;
 
@@ -81,8 +84,35 @@ final class Service
 
         $config = (new ConfigResolver())->resolve(Defaults::values(), $system, $profiles, $file, $cli);
         $config['private_paths'] = $private->paths();
+        $config['web_root'] = WebRoot::detect(
+            realpath($platform->getSiteRoot()) ?: $platform->getSiteRoot(),
+            $platform->getOption('base_url', '/')
+        );
 
         return $config;
+    }
+
+    /** Сокращает пути сервера в ответах менеджеру: строка, строка истории или отчёт. */
+    public function withoutPaths($value)
+    {
+        $platform = $this->platform();
+        $storage = isset($value['storage_path']) ? $value['storage_path'] : $platform->getOption('mxbackup.storage_path', '');
+
+        return (new PathShortener(
+            $platform->getSiteRoot(),
+            $storage ?: dirname(rtrim($platform->getSiteRoot(), '/')) . '/backups',
+            $platform->getCorePath()
+        ))->apply($value);
+    }
+
+    /** Закрывает в истории записи прогонов, процесс которых уже не работает. */
+    public function closeInterruptedRuns()
+    {
+        $platform = $this->platform();
+        (new InterruptedRuns($platform->runs()))->close(
+            $platform->now(),
+            (int) $platform->getOption('mxbackup.lock_ttl_minutes', 720)
+        );
     }
 
     public function runner(?ProgressInterface $progress = null)

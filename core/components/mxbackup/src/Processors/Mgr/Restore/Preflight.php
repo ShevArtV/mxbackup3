@@ -2,6 +2,7 @@
 
 namespace MxBackup\Processors\Mgr\Restore;
 
+use MxBackup\Service;
 use MxBackup\Model\MxBackupRun;
 use MxBackup\Processors\Mgr\Base;
 
@@ -33,7 +34,7 @@ class Preflight extends Base
 
             return $this->success($this->modx->lexicon('mxbackup_preflight_passed'), $info);
         } catch (\Throwable $e) {
-            return $this->failure($e->getMessage());
+            return $this->failure(Service::fromModx($this->modx)->withoutPaths($e->getMessage()));
         }
     }
 }

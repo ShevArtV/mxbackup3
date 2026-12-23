@@ -2,6 +2,7 @@
 
 namespace MxBackup\Processors\Mgr\Rule;
 
+use MxBackup\Service;
 use MxBackup\Processors\Mgr\Base;
 
 class Update extends Base
@@ -22,7 +23,7 @@ class Update extends Base
 
             return $this->success('', $rule);
         } catch (\Throwable $e) {
-            return $this->failure($e->getMessage());
+            return $this->failure(Service::fromModx($this->modx)->withoutPaths($e->getMessage()));
         }
     }
 }
