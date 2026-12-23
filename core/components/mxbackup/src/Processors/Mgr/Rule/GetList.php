@@ -12,7 +12,7 @@ class GetList extends Base
         try {
             $profileFilter = trim((string) $this->getProperty('profile_id', ''));
             $rows = [];
-            foreach ($this->store()->all() as $profileName => $profile) {
+            foreach ($this->store()->listing() as $profileName => $profile) {
                 if ($profileFilter !== '' && $profileFilter !== $profileName) {
                     continue;
                 }

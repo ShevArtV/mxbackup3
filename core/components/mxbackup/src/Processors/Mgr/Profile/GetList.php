@@ -11,7 +11,7 @@ class GetList extends Base
     {
         try {
             $rows = [];
-            foreach ($this->store()->all() as $profile) {
+            foreach ($this->store()->listing() as $profile) {
                 $rows[] = Row::make($profile);
             }
             $total = count($rows);
